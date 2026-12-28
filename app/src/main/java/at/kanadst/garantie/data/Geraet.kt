@@ -31,6 +31,10 @@ data class Geraet(
     val kategorie: String = KATEGORIEN.last(),
     val betrieblich: Boolean = false,
     val garantieMonate: Int? = null,
+    /** Online gekauft (gesetzliches Rücktrittsrecht 14 Tage) oder im Geschäft. */
+    val online: Boolean = false,
+    /** Rückgabe-/Umtauschfrist in Tagen; null oder 0 = keine. */
+    val rueckgabeTage: Int? = null,
     val rechnungFotos: List<String> = emptyList(),
     val garantieFotos: List<String> = emptyList(),
     val notizen: String = "",
@@ -50,6 +54,8 @@ data class Geraet(
         put("kategorie", kategorie)
         put("betrieblich", betrieblich)
         if (garantieMonate != null) put("garantieMonate", garantieMonate)
+        put("online", online)
+        if (rueckgabeTage != null) put("rueckgabeTage", rueckgabeTage)
         put("rechnungFotos", JSONArray(rechnungFotos))
         put("garantieFotos", JSONArray(garantieFotos))
         put("notizen", notizen)
@@ -69,6 +75,8 @@ data class Geraet(
             kategorie = o.optString("kategorie", KATEGORIEN.last()),
             betrieblich = o.optBoolean("betrieblich", false),
             garantieMonate = if (o.has("garantieMonate")) o.getInt("garantieMonate") else null,
+            online = o.optBoolean("online", false),
+            rueckgabeTage = if (o.has("rueckgabeTage")) o.getInt("rueckgabeTage") else null,
             rechnungFotos = o.optJSONArray("rechnungFotos").texte(),
             garantieFotos = o.optJSONArray("garantieFotos").texte(),
             notizen = o.optString("notizen"),

@@ -96,10 +96,13 @@ fun DetailScreen(
             g.fristen().forEach { f ->
                 val st = when {
                     f.ende.isBefore(heute) -> Status.ABGELAUFEN
-                    !f.ende.isAfter(heute.plusDays(30)) -> Status.BALD_AB
+                    !f.ende.isAfter(heute.plusDays(maxOf(f.vorlaufTage, 30L))) -> Status.BALD_AB
                     else -> Status.GESCHUETZT
                 }
                 val text = when (f.schluessel) {
+                    "rueckgabe" -> if (g.online)
+                        "Gesetzliches Rücktrittsrecht beim Online-Kauf: 14 Tage ab Erhalt der Ware, ohne Angabe von Gründen (bzw. länger, wenn der Händler mehr anbietet)."
+                    else "Freiwilliges Rückgabe- oder Umtauschrecht des Händlers. Bedingungen beim Händler prüfen (z. B. Originalverpackung, Gutschein statt Geld)."
                     "vermutung" -> "Bis zu diesem Tag muss bei einem Mangel der Händler beweisen, dass der Fehler nicht schon beim Kauf da war."
                     "gewaehrleistung" -> if (g.betrieblich)
                         "Gesetzliche Gewährleistung beim Händler. Bei betrieblichen Käufen kann sie im Vertrag eingeschränkt sein – Mängel rasch melden."
@@ -140,6 +143,8 @@ fun DetailScreen(
             Angabe("Kaufdatum", g.kaufdatum.text())
             Angabe("Preis", g.preis)
             Angabe("Gekauft als", if (g.betrieblich) "Betrieb" else "Privat")
+            Angabe("Gekauft", if (g.online) "Online" else "Im Geschäft")
+            Angabe("Rückgabe", g.rueckgabeTage?.takeIf { it > 0 }?.let { "$it Tage" } ?: "keine")
             Angabe("Kategorie", g.kategorie)
             Angabe("Garantie", g.garantieText())
             Angabe("Notizen", g.notizen)

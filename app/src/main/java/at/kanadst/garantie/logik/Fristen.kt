@@ -58,9 +58,32 @@ fun dauerText(monate: Int): String = when {
     else -> "$monate Monate"
 }
 
-data class Frist(val schluessel: String, val titel: String, val ende: LocalDate, val hinweis: String)
+/** Rückgabe-/Umtauschfrist (beim Online-Kauf: Rücktrittsrecht ab Erhalt der Ware). */
+fun Geraet.rueckgabeEnde(): LocalDate? =
+    rueckgabeTage?.takeIf { it > 0 }?.let { kaufdatum.plusDays(it.toLong()) }
+
+fun Geraet.rueckgabeLaeuft(heute: LocalDate = LocalDate.now()): Boolean =
+    rueckgabeEnde()?.let { !heute.isAfter(it) } ?: false
+
+/** vorlaufTage: so viele Tage vor Fristende kommt die Erinnerung. */
+data class Frist(
+    val schluessel: String,
+    val titel: String,
+    val ende: LocalDate,
+    val hinweis: String,
+    val vorlaufTage: Long = 30,
+)
 
 fun Geraet.fristen(): List<Frist> = buildList {
+    rueckgabeEnde()?.let {
+        add(
+            Frist(
+                "rueckgabe", if (online) "Rücktrittsrecht" else "Rückgabe / Umtausch", it,
+                "Passt alles mit dem Gerät? Sonst jetzt noch zurückgeben.",
+                vorlaufTage = 3,
+            )
+        )
+    }
     vermutungEnde()?.let {
         add(
             Frist(

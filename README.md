@@ -6,7 +6,8 @@ und sagt dir jederzeit, ob ein Gerät noch Gewährleistung oder Garantie hat.
 - **Rechnung fotografieren** – die Texterkennung läuft offline direkt am Handy
 - **Gewährleistung und Garantie getrennt** – nach österreichischem Recht (2 Jahre Gewährleistung, 1-Jahres-Vermutungsfrist)
 - **Privat oder Betrieb** – betriebliche Käufe werden extra gekennzeichnet
-- **Erinnerungen** 1 Monat bevor eine Frist endet, dazu eine monatliche Backup-Erinnerung
+- **Rückgabefristen** – online gekauft (14 Tage Rücktrittsrecht) oder im Geschäft (freiwilliger Umtausch, z. B. 30 Tage)
+- **Erinnerungen** 3 Tage vor Ende der Rückgabefrist, 1 Monat vor Ende von Gewährleistung und Garantie, dazu monatlich ans Backup
 - **Defekt-Assistent** – sagt dir, an wen du dich wendest, und schreibt die Reklamation mit der Rechnung im Anhang
 - **Backup** als ZIP-Datei zum Sichern und Wiederherstellen
 - **Kein Konto, kein Server, keine Kosten** – alle Daten bleiben auf deinem Handy

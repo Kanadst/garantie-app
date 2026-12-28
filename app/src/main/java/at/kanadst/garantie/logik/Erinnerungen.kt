@@ -23,7 +23,6 @@ import at.kanadst.garantie.data.Speicher
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
-const val VORLAUF_TAGE = 30L
 private const val KANAL = "fristen"
 private const val MONAT_MS = 30L * 24 * 3600 * 1000
 
@@ -51,7 +50,7 @@ class ErinnerungsWorker(context: Context, params: WorkerParameters) : CoroutineW
                 for (f in g.fristen()) {
                     val schluessel = "${f.schluessel}:${f.ende}"
                     if (schluessel in g.erinnert) continue
-                    if (!heute.isBefore(f.ende.minusDays(VORLAUF_TAGE)) && !heute.isAfter(f.ende)) {
+                    if (!heute.isBefore(f.ende.minusDays(f.vorlaufTage)) && !heute.isAfter(f.ende)) {
                         zeige(
                             context,
                             (g.id + schluessel).hashCode(),

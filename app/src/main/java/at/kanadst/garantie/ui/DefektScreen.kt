@@ -41,6 +41,8 @@ import at.kanadst.garantie.logik.Status
 import at.kanadst.garantie.logik.garantieEnde
 import at.kanadst.garantie.logik.geltendmachenBis
 import at.kanadst.garantie.logik.gewaehrleistungEnde
+import at.kanadst.garantie.logik.rueckgabeEnde
+import at.kanadst.garantie.logik.rueckgabeLaeuft
 import at.kanadst.garantie.logik.text
 import at.kanadst.garantie.logik.vermutungEnde
 import java.time.LocalDate
@@ -88,6 +90,17 @@ fun DefektScreen(id: String, onZurueck: () -> Unit) {
         ) {
             Text(g.name, style = MaterialTheme.typography.headlineSmall)
             Text("Gekauft am ${g.kaufdatum.text()}${if (g.haendler.isNotBlank()) " bei ${g.haendler}" else ""}")
+
+            val rueckgabe = g.rueckgabeEnde()
+            if (rueckgabe != null && g.rueckgabeLaeuft(heute)) {
+                InfoKarte(
+                    "Zuerst: Rückgabe noch bis ${rueckgabe.text()} möglich",
+                    if (g.online) "Du kannst ohne Angabe von Gründen vom Kauf zurücktreten und bekommst dein Geld zurück – oft der einfachste Weg. " +
+                        "Den Rücktritt rechtzeitig (vor Fristende) beim Händler erklären."
+                    else "Frag bei $haendler nach Rückgabe oder Umtausch – oft der schnellste Weg. Die Bedingungen legt der Händler fest.",
+                    statusFarbe(Status.GESCHUETZT),
+                )
+            }
 
             // 1. Gewährleistung
             Text("1. Gewährleistung beim Händler", style = MaterialTheme.typography.titleMedium)

@@ -69,6 +69,12 @@ private val GARANTIE_OPTIONEN = listOf<Pair<String, Int?>>(
     "5 Jahre" to 60,
 )
 
+private val RUECKGABE_OPTIONEN = listOf(
+    "Keine" to 0,
+    "14 Tage" to 14,
+    "30 Tage" to 30,
+)
+
 @Composable
 fun BearbeitenScreen(
     start: Geraet,
@@ -83,6 +89,10 @@ fun BearbeitenScreen(
     val standardMonate = GARANTIE_OPTIONEN.mapNotNull { it.second }
     var eigeneMonate by remember {
         mutableStateOf(start.garantieMonate?.takeIf { it !in standardMonate }?.toString() ?: "")
+    }
+    val standardTage = RUECKGABE_OPTIONEN.map { it.second }
+    var eigeneTage by remember {
+        mutableStateOf(start.rueckgabeTage?.takeIf { it !in standardTage }?.toString() ?: "")
     }
 
     val rechnungKamera = rememberKamera { f -> g = g.copy(rechnungFotos = g.rechnungFotos + f.name) }
@@ -173,6 +183,56 @@ fun BearbeitenScreen(
                     FilterChip(selected = g.kategorie == k, onClick = { g = g.copy(kategorie = k) }, label = { Text(k) })
                 }
             }
+
+            // --- Rückgabe ---
+            Abschnitt("Rückgabe / Umtausch")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = !g.online,
+                    onClick = { g = g.copy(online = false) },
+                    label = { Text("Im Geschäft") },
+                )
+                FilterChip(
+                    selected = g.online,
+                    onClick = {
+                        // Online: gesetzlich 14 Tage Rücktrittsrecht – gleich vorschlagen
+                        val tage = if ((g.rueckgabeTage ?: 0) == 0) 14 else g.rueckgabeTage
+                        eigeneTage = ""
+                        g = g.copy(online = true, rueckgabeTage = tage)
+                    },
+                    label = { Text("Online") },
+                )
+            }
+            Text(
+                if (g.online)
+                    "Online-Kauf: gesetzlich 14 Tage Rücktrittsrecht ab Erhalt der Ware, ohne Angabe von Gründen. " +
+                        "Manche Händler geben freiwillig mehr. Tipp: Als Kaufdatum am besten das Lieferdatum eintragen."
+                else
+                    "Im Geschäft ist ein Umtausch freiwillig – nur wenn der Händler es anbietet (steht oft auf dem Kassenbon).",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RUECKGABE_OPTIONEN.forEach { (titel, tage) ->
+                    FilterChip(
+                        selected = (g.rueckgabeTage ?: 0) == tage && eigeneTage.isBlank(),
+                        onClick = { eigeneTage = ""; g = g.copy(rueckgabeTage = tage) },
+                        label = { Text(titel) },
+                    )
+                }
+            }
+            OutlinedTextField(
+                value = eigeneTage,
+                onValueChange = { neuerWert ->
+                    val ziffern = neuerWert.filter { it.isDigit() }.take(3)
+                    eigeneTage = ziffern
+                    val t = ziffern.toIntOrNull()
+                    if (t != null && t > 0) g = g.copy(rueckgabeTage = t)
+                },
+                label = { Text("Andere Dauer in Tagen") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             // --- Garantie ---
             Abschnitt("Herstellergarantie")

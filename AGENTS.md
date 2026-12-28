@@ -18,10 +18,10 @@
 - Kotlin, Jetpack Compose (Material 3), minSdk 26, ohne Gradle-Wrapper (Gradle 8.11.1 im Workflow)
 - `data/Geraet.kt` – Datenmodell + JSON
 - `data/Speicher.kt` – speichert Liste als `filesDir/geraete.json`, Fotos in `filesDir/fotos/`
-- `logik/Fristen.kt` – Gewährleistung (2 J.), Vermutungsfrist (1 J., nur privat), 3 Monate Nachfrist, Garantie
+- `logik/Fristen.kt` – Gewährleistung (2 J.), Vermutungsfrist (1 J., nur privat), 3 Monate Nachfrist, Garantie, Rückgabefrist (`rueckgabeTage`, online = 14 Tage Rücktrittsrecht)
 - `logik/Texterkennung.kt` – Google ML Kit Text Recognition (gebündeltes Modell, offline)
 - `logik/BelegParser.kt` – liest Datum, Summe, Händler, Garantiedauer und Produktvorschläge aus dem Text
-- `logik/Erinnerungen.kt` – täglicher WorkManager-Job, Benachrichtigung 30 Tage vor Fristende, Backup-Erinnerung
+- `logik/Erinnerungen.kt` – täglicher WorkManager-Job, Benachrichtigung vor Fristende (`Frist.vorlaufTage`: 30, bei Rückgabe 3), Backup-Erinnerung
 - `logik/Backup.kt` – ZIP-Export/-Import (`geraete.json` + `fotos/`)
 - `logik/Reklamation.kt` – Reklamationstext + Teilen mit Rechnungsfotos
 - `ui/` – Bildschirme; Navigation ist ein einfacher Stapel in `MainActivity.kt`

@@ -135,7 +135,8 @@ fun EinstellungenScreen(onZurueck: () -> Unit) {
             )
             InfoKarte(
                 "Erinnerungen",
-                "Die App erinnert dich 1 Monat bevor die 1-Jahres-Frist, die Gewährleistung oder die Garantie endet. " +
+                "Die App erinnert dich 3 Tage bevor eine Rückgabefrist endet und 1 Monat bevor die 1-Jahres-Frist, " +
+                    "die Gewährleistung oder die Garantie endet. " +
                     "Dafür müssen Benachrichtigungen für die App erlaubt sein.",
             )
             Text(

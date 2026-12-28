@@ -55,6 +55,8 @@ import at.kanadst.garantie.data.KATEGORIEN
 import at.kanadst.garantie.data.Speicher
 import at.kanadst.garantie.logik.Status
 import at.kanadst.garantie.logik.geschuetztBis
+import at.kanadst.garantie.logik.rueckgabeEnde
+import at.kanadst.garantie.logik.rueckgabeLaeuft
 import at.kanadst.garantie.logik.status
 import at.kanadst.garantie.logik.text
 import coil.compose.AsyncImage
@@ -88,7 +90,11 @@ fun ListeScreen(
             else -> true
         }
         passtSuche && passtKategorie && passtFilter
-    }.sortedByDescending { it.kaufdatum.toEpochDay() }
+    }.sortedWith(
+        // Laufende Rückgabefristen ganz oben (die kürzeste zuerst), danach die neuesten Käufe
+        compareBy<Geraet>({ if (it.rueckgabeLaeuft(heute)) 0 else 1 }, { it.rueckgabeEnde()?.toEpochDay() ?: 0L })
+            .thenByDescending { it.kaufdatum.toEpochDay() }
+    )
 
     Scaffold(
         topBar = {
@@ -202,6 +208,14 @@ fun GeraetKarte(g: Geraet, heute: LocalDate, onClick: () -> Unit) {
                     Status.ABGELAUFEN -> "Abgelaufen seit ${g.geschuetztBis().text()}"
                     Status.BALD_AB -> "Läuft bald ab: ${g.geschuetztBis().text()}"
                     Status.GESCHUETZT -> "Geschützt bis ${g.geschuetztBis().text()}"
+                }
+                val rueckgabe = g.rueckgabeEnde()
+                if (rueckgabe != null && g.rueckgabeLaeuft(heute)) {
+                    Text(
+                        "Rückgabe noch bis ${rueckgabe.text()}",
+                        color = statusFarbe(Status.BALD_AB),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
                 Text(text, color = statusFarbe(st), style = MaterialTheme.typography.labelLarge)
                 val zusatz = listOfNotNull(
